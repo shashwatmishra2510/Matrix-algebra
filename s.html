@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Square Matrix & Eigen Calculator</title>
+    <link rel="stylesheet" href="style1.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/15.3.0/math.min.js"></script>
+</head>
+<body>
+
+    <h1>Square Matrix and Eigen Calculator</h1>
+
+    <!-- Matrix Input -->
+    <div class="controls">
+        <label for="matrixSize"><strong>Matrix Size (n × n):</strong></label>
+        <select id="matrixSize" onchange="generateGrid()">
+            <option value="2" selected>2 × 2</option>
+            <option value="3">3 × 3</option>
+            <option value="4">4 × 4</option>
+            <option value="5">5 × 5</option>
+        </select>
+    </div>
+
+    
+    <div class="matrix-box">
+        <h3>Matrix A</h3>
+        <div id="gridA" class="grid"></div>
+    </div>
+
+    <!--  buttons -->
+    <div class="operations">
+        <button onclick="calculate('square')">Square (A²)</button>
+        <button onclick="calculate('det')">Determinant |A|</button>
+        <button onclick="calculate('inv')">Inverse (A⁻¹)</button>
+        <button onclick="calculate('eigen')">Eigenvalues & Eigenvectors</button>
+    </div>
+
+    <!-- Output Area -->
+    <div id="result-box">
+        <strong>Select an operation above to view results</strong>
+    </div>
+
+    <script>
+        function generateGrid() {
+            const n = parseInt(document.getElementById('matrixSize').value);
+            const container = document.getElementById('gridA');
+            
+            container.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+            container.innerHTML = '';
+
+            
+
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.step = 'any';
+                    input.value = (r === c ? 1 : 0);
+                    input.id = `A_${r}_${c}`;
+                    container.appendChild(input);
+                }
+            }
+        }
+
+        function getMatrix() {
+            const n = parseInt(document.getElementById('matrixSize').value);
+            const matrix = [];
+            for (let r = 0; r < n; r++) {
+                const row = [];
+                for (let c = 0; c < n; c++) {
+                    const val = parseFloat(document.getElementById(`A_${r}_${c}`).value);
+                    row.push(isNaN(val) ? 0 : val);
+                }
+                matrix.push(row);
+            }
+            return matrix;
+        }
+
+        function formatNum(val) {
+            if (typeof val === 'number') {
+                return Number(val.toFixed(4));
+            }
+            if (val && typeof val === 'object' && 're' in val && 'im' in val) {
+                const re = Number(val.re.toFixed(4));
+                const im = Number(val.im.toFixed(4));
+                if (im === 0) return re;
+                const sign = im >= 0 ? '+' : '-';
+                return `${re} ${sign} ${Math.abs(im)}i`;
+            }
+            return val;
+        }
+
+        function calculate(op) {
+            const resultBox = document.getElementById('result-box');
+            try {
+                const A = getMatrix();
+
+                if (op === 'square') {
+                    const res = math.multiply(A, A);
+                    renderMatrix('Square (A²)', res);
+                } 
+                else if (op === 'det') {
+                    const res = math.det(A);
+                    resultBox.innerHTML = `<h3>Determinant |A|</h3><p class="scalar-result">${formatNum(res)}</p>`;
+                } 
+                else if (op === 'inv') {
+                    const res = math.inv(A);
+                    renderMatrix('Inverse (A⁻¹)', res);
+                } 
+                else if (op === 'eigen') {
+                    const ans = math.eigs(A);
+                    renderEigen(ans);
+                }
+            } catch (err) {
+                resultBox.innerHTML = `<p class="error">Error: ${err.message}</p>`;
+            }
+        }
+
+        function renderMatrix(title, matrix) {
+            const resultBox = document.getElementById('result-box');
+            let html = `<h3>${title}</h3><table class="result-table">`;
+            matrix.forEach(row => {
+                html += '<tr>';
+                row.forEach(val => {
+                    html += `<td>${formatNum(val)}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</table>';
+            resultBox.innerHTML = html;
+        }
+
+        function renderEigen(ans) {
+            const resultBox = document.getElementById('result-box');
+            let html = `<h3>Eigenvalues (λ) & Eigenvectors (v)</h3><div>`;
+
+            ans.eigenvectors.forEach((item, index) => {
+                const eigenVal = formatNum(item.value);
+                const vecArray = item.vector.valueOf();
+
+                html += `<div class="eigen-pair">`;
+                html += `<strong>λ<sub>${index + 1}</sub> = ${eigenVal}</strong>`;
+                html += `<table class="result-table">`;
+                vecArray.forEach(component => {
+                    html += `<tr><td>${formatNum(component)}</td></tr>`;
+                });
+                html += `</table></div>`;
+            });
+
+            html += `</div>`;
+            resultBox.innerHTML = html;
+        }
+
+        window.onload = generateGrid;
+    </script>
+</body>
+</html>

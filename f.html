@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Algebra Calculator</title>
+    <!-- Link to the external CSS file -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Import Math.js for matrix calculations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+</head>
+<body>
+
+    <h1>Matrix Algebra Calculator</h1>
+
+    <!-- input of matrix -->
+    <div class="controls">
+        <div>
+            <label><strong>Matrix A:</strong> </label>
+            <input type="number" id="rowsA" value="2" min="1" max="6" class="dim-input" onchange="generateGrid('A')"> ×
+            <input type="number" id="colsA" value="2" min="1" max="6" class="dim-input" onchange="generateGrid('A')">
+        </div>
+        <div>
+            <label><strong>Matrix B:</strong> </label>
+            <input type="number" id="rowsB" value="2" min="1" max="6" class="dim-input" onchange="generateGrid('B')"> ×
+            <input type="number" id="colsB" value="2" min="1" max="6" class="dim-input" onchange="generateGrid('B')">
+        </div>
+    </div>
+
+    <div class="matrices-container">
+        <div class="matrix-box">
+            <h3>Matrix A</h3>
+            <div id="gridA" class="grid"></div>
+        </div>
+        <div class="matrix-box">
+            <h3>Matrix B</h3>
+            <div id="gridB" class="grid"></div>
+        </div>
+    </div>
+
+
+    <!-- buttons -->
+    <div class="operations">
+        <button onclick="calculate('add')">A + B (Addition)</button>
+        <button onclick="calculate('sub')">A - B (Subtraction)</button>
+        <button onclick="calculate('mul')">A × B (Multiplication)</button>
+    </div>
+
+    <!-- Output -->
+    <div id="result-box">
+        <strong>Result will appear here</strong>
+    </div>
+
+    <script>
+        function generateGrid(matrixId) {
+            const rows = parseInt(document.getElementById(`rows${matrixId}`).value);
+            const cols = parseInt(document.getElementById(`cols${matrixId}`).value);
+            const container = document.getElementById(`grid${matrixId}`);
+            
+            container.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            container.innerHTML = '';
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.value = (r === c) ? 1 : 0;
+                    input.id = `${matrixId}_${r}_${c}`;
+                    container.appendChild(input);
+                }
+            }
+        }
+
+        function getMatrixValues(matrixId) {
+            const rows = parseInt(document.getElementById(`rows${matrixId}`).value);
+            const cols = parseInt(document.getElementById(`cols${matrixId}`).value);
+            const matrix = [];
+
+            for (let r = 0; r < rows; r++) {
+                const row = [];
+                for (let c = 0; c < cols; c++) {
+                    const val = parseFloat(document.getElementById(`${matrixId}_${r}_${c}`).value);
+                    row.push(isNaN(val) ? 0 : val);
+                }
+                matrix.push(row);
+            }
+            return matrix;
+        }
+
+        function calculate(operation) {
+            const resultBox = document.getElementById('result-box');
+            try {
+                const A = getMatrixValues('A');
+                const B = getMatrixValues('B');
+                let res;
+
+                switch (operation) {
+                    case 'add': res = math.add(A, B); break;
+                    case 'sub': res = math.subtract(A, B); break;
+                    case 'mul': res = math.multiply(A, B); break;
+                }
+
+                renderResult(res);
+            } catch (err) {
+                resultBox.innerHTML = `<p class="error">Error: ${err.message}</p>`;
+            }
+        }
+
+        function renderResult(res) {
+            const resultBox = document.getElementById('result-box');
+            let html = '<h3>Result</h3><table class="result-table">';
+            
+            res.forEach(row => {
+                html += '<tr>';
+                row.forEach(val => {
+                    html += `<td>${Number(val.toFixed(4))}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</table>';
+            resultBox.innerHTML = html;
+        }
+
+        window.onload = () => {
+            generateGrid('A');
+            generateGrid('B');
+        };
+    </script>
+</body>
+</html>
